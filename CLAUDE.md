@@ -10,7 +10,7 @@ See [README.md](README.md) for version info, changelog, and user documentation.
 
 ## Core Architecture
 
-The system consists of four main bash scripts and a modular library system:
+The system consists of seven main bash scripts and a modular library system:
 
 ### Main Scripts
 
@@ -179,6 +179,10 @@ tmux list-sessions
 tmux attach -t <session-name>
 ```
 
+### Reference Documentation
+
+See [`docs/CLI_OPTIONS.md`](docs/CLI_OPTIONS.md) for the full CLI flag reference, `.ralphrc` configuration patterns, and usage examples (Issue #235).
+
 ### Running Tests
 ```bash
 # Run all tests
@@ -233,6 +237,7 @@ CLAUDE_MIN_VERSION="2.0.76"           # Minimum Claude CLI version
 CLAUDE_AUTO_UPDATE=true               # Auto-update Claude CLI at startup (set false for air-gapped environments)
 CLAUDE_MODEL=""                       # Model override (e.g. claude-sonnet-4-6); empty = CLI default (Issue #228)
 CLAUDE_EFFORT=""                      # Effort level override (e.g. high, low); empty = CLI default (Issue #228)
+RALPH_SHELL_INIT_FILE=""              # Shell init file to source before each Claude call (Issue #211)
 ```
 
 **Auto-Update Configuration:**
@@ -255,6 +260,12 @@ CLAUDE_EFFORT=""                      # Effort level override (e.g. high, low); 
 - `CLAUDE_MODEL` sets the `--model` flag on every Claude invocation (e.g., `CLAUDE_MODEL=claude-sonnet-4-6`). Leave empty to use the CLI's default model.
 - `CLAUDE_EFFORT` sets the `--effort` flag (e.g., `CLAUDE_EFFORT=high` or `CLAUDE_EFFORT=low`). Leave empty to use the CLI's default.
 - Both variables can be set in `.ralphrc` or as environment variables. The environment variable takes precedence over `.ralphrc`.
+
+**Shell Init File (Issue #211):**
+- `RALPH_SHELL_INIT_FILE` sources the specified shell init file (e.g., `~/.zshrc`) before each Claude invocation.
+- Use case: zsh/fish users whose `PATH` or environment variables are only set in their shell init, not in the system environment that bash inherits.
+- Set to empty string (default) to skip sourcing. Missing files log a WARN but do not abort the loop.
+- Example: `RALPH_SHELL_INIT_FILE="~/.zshrc"` in `.ralphrc`
 
 **CLI Options:**
 - `--output-format json|text` - Set Claude output format (default: json). Note: `--live` mode requires JSON and will auto-switch from text to json.
@@ -366,7 +377,7 @@ Ralph installs to:
 - **Commands**: `~/.local/bin/` (ralph, ralph-monitor, ralph-setup, ralph-import, ralph-migrate, ralph-enable, ralph-enable-ci)
 - **Templates**: `~/.ralph/templates/`
 - **Scripts**: `~/.ralph/` (ralph_loop.sh, ralph_monitor.sh, setup.sh, ralph_import.sh, migrate_to_ralph_folder.sh, ralph_enable.sh, ralph_enable_ci.sh)
-- **Libraries**: `~/.ralph/lib/` (circuit_breaker.sh, response_analyzer.sh, date_utils.sh, timeout_utils.sh, enable_core.sh, wizard_utils.sh, task_sources.sh, file_protection.sh)
+- **Libraries**: `~/.ralph/lib/` (circuit_breaker.sh, response_analyzer.sh, date_utils.sh, timeout_utils.sh, enable_core.sh, wizard_utils.sh, task_sources.sh, file_protection.sh, log_utils.sh)
 
 After installation, the following global commands are available:
 - `ralph` - Start the autonomous development loop
@@ -576,7 +587,7 @@ Ralph uses a multi-layered strategy to prevent Claude from accidentally deleting
 
 ## Test Suite
 
-### Test Files (477 unit tests + integration; see `npm test` for current count)
+### Test Files (582+ tests across unit and integration; see `npm test` for current count)
 
 | File | Tests | Description |
 |------|-------|-------------|
